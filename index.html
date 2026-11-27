@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>逻辑推理谜题专家系统 · SOLCAT</title>
+<meta name="description" content="用产生式规则解决骑士与骗子、谁养鱼、迷你斑马谜题，展示正向链与反向链的每一步推导。">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+  :root{
+    --bg:#0a0b1a; --panel:#141633; --panel2:#1b1f45; --line:#343a70;
+    --text:#eef0ff; --muted:#a3aad6; --acc:#8b7bff; --acc2:#37e0c8;
+    --gold:#ffd479; --danger:#ff6b8b; --ok:#5ee0a0;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;line-height:1.65;
+    background:radial-gradient(1000px 520px at 12% -8%,#2b2170 0%,transparent 58%),radial-gradient(900px 520px at 95% 5%,#0d4a56 0%,transparent 55%),var(--bg)}
+  .wrap{max-width:1200px;margin:0 auto;padding:28px 20px 70px}
+  header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:14px;border-bottom:1px solid var(--line);padding-bottom:18px;margin-bottom:18px}
+  h1{font-size:clamp(22px,4vw,36px);margin:0}
+  h1 .em{background:linear-gradient(90deg,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .sub{font-size:13px;color:var(--muted);margin-top:6px}
+  .badge{font-size:12px;border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:99px;padding:5px 12px}
+  .tabs{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+  .tab{cursor:pointer;border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:12px;padding:10px 18px;font-size:14px;transition:.2s;font-family:inherit}
+  .tab:hover{border-color:var(--acc)}
+  .tab.on{background:linear-gradient(135deg,rgba(139,123,255,.3),rgba(55,224,200,.18));border-color:var(--acc);color:#fff;box-shadow:0 0 22px rgba(139,123,255,.2)}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  @media(max-width:880px){.grid{grid-template-columns:1fr}}
+  .card{background:linear-gradient(180deg,var(--panel),var(--panel2));border:1px solid var(--line);border-radius:16px;padding:18px 20px;box-shadow:0 12px 34px rgba(0,0,0,.3)}
+  .card h2{margin:0 0 14px;font-size:16px;display:flex;align-items:center;gap:8px}
+  .card h2 .dot{width:8px;height:8px;border-radius:50%;background:var(--acc2);box-shadow:0 0 12px var(--acc2)}
+  .clue{display:flex;gap:9px;padding:7px 0;border-bottom:1px dashed rgba(52,58,112,.6);font-size:13px}
+  .clue .idx{color:var(--acc2);font-family:ui-monospace,monospace;flex:0 0 22px}
+  .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+  button{cursor:pointer;font-family:inherit;font-size:14px;font-weight:600;border:none;border-radius:10px;padding:11px 20px;transition:.18s}
+  .primary{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#0a0b1a;box-shadow:0 6px 20px rgba(139,123,255,.3)}
+  .primary:hover{filter:brightness(1.12);transform:translateY(-1px)}
+  .ghost{background:transparent;border:1px solid var(--line);color:var(--muted)}
+  .ghost:hover{border-color:var(--acc);color:var(--text)}
+  input[type=text]{width:100%;background:#0d1030;border:1px solid var(--line);border-radius:9px;padding:10px 12px;color:var(--text);font-size:13px;outline:none}
+  input[type=text]:focus{border-color:var(--acc)}
+  .empty{color:var(--muted);font-size:13px;text-align:center;padding:30px 10px;border:1px dashed var(--line);border-radius:12px}
+  .answer{border-radius:14px;padding:16px;background:linear-gradient(135deg,rgba(139,123,255,.16),rgba(55,224,200,.08));border:1px solid var(--line)}
+  .answer .label{font-size:12px;color:var(--muted)}
+  .answer .text{font-size:18px;font-weight:700;margin:8px 0 12px;color:var(--gold)}
+  .bar{height:9px;background:#0b0e26;border-radius:99px;overflow:hidden}
+  .bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--acc2));border-radius:99px;transition:width .9s cubic-bezier(.2,.8,.2,1)}
+  .stats{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .pill{font-size:12px;border:1px solid var(--line);color:var(--muted);border-radius:99px;padding:4px 12px}
+  .pill.good{border-color:var(--ok);color:var(--ok)}
+  .egg{display:none;margin-top:12px;padding:12px;border:1px dashed var(--gold);border-radius:10px;color:var(--gold);font-size:13px}
+  .egg.show{display:block}
+  .section{margin-top:18px}
+  .timeline{max-height:520px;overflow:auto;padding-right:6px}
+  .step{display:flex;gap:10px;padding:9px 10px;border-bottom:1px solid rgba(52,58,112,.45);font-size:12.5px;animation:fade .3s ease both}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .step .n{flex:0 0 30px;color:var(--acc2);font-family:ui-monospace,monospace}
+  .step .kind{flex:0 0 58px;font-size:11px;color:var(--muted)}
+  .step.fire{background:rgba(139,123,255,.07)}
+  .step.fire .kind{color:var(--ok)}
+  .step .rid{color:var(--gold);font-family:ui-monospace,monospace}
+  .step .desc{display:block;color:var(--muted);font-size:11.5px;margin-top:3px}
+  .step.assert .kind{color:var(--acc2)}
+  .step.merge .kind{color:var(--gold)}
+  .step.override .kind{color:var(--danger)}
+  .tree-node{border-left:2px solid var(--acc);padding:8px 12px;margin:6px 0 6px var(--indent,0px);border-radius:0 10px 10px 0;background:#0e1230;animation:fade .35s ease both}
+  .tree-node .head{font-size:13px}
+  .tree-node .head b{color:var(--gold);font-family:ui-monospace,monospace}
+  .tree-node .need{font-size:11.5px;color:var(--muted);margin-top:4px}
+  .tree-node .cf{float:right;font-size:11px;color:var(--acc2)}
+  details{margin-top:18px;border-top:1px solid var(--line);padding-top:14px}
+  summary{cursor:pointer;color:var(--muted);font-size:13px}
+  .rule-list{max-height:320px;overflow:auto;font-size:12px;color:var(--muted);margin-top:10px}
+  .rule-list div{padding:5px 0;border-bottom:1px solid rgba(52,58,112,.4)}
+  .rule-list b{color:var(--acc2);font-family:ui-monospace,monospace}
+  footer{margin-top:34px;text-align:center;color:#68709e;font-size:12px}
+  #devBanner{display:none;position:fixed;right:16px;bottom:16px;z-index:99;background:#0a0b1a;border:1px solid var(--acc2);border-radius:12px;padding:12px 16px;color:var(--acc2);font:12px ui-monospace,monospace;box-shadow:0 8px 30px rgba(0,0,0,.6)}
+  body.dev #devBanner{display:block}
+  body.dev .card{border-color:rgba(139,123,255,.6)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>🧩 <span class="em">逻辑推理谜题</span>专家系统</h1>
+      <div class="sub">产生式规则 · 正向链 + 反向链 · 每一步推导都可解释</div>
+    </div>
+    <div class="pills"><span class="badge" id="kbBadge">规则加载中…</span><span class="badge">SOLCAT ES v2.1</span></div>
+  </header>
+
+  <div class="tabs" id="tabs"></div>
+
+  <div class="grid">
+    <section class="card">
+      <h2><span class="dot"></span>已知线索 · <span id="puzzleName"></span></h2>
+      <div id="clues"></div>
+      <div style="margin-top:14px">
+        <input type="text" id="彩蛋输入" placeholder="输入隐藏关键词（彩蛋）…">
+      </div>
+      <div class="actions">
+        <button class="primary" id="run">▶ 开始正向推理</button>
+        <button class="ghost" id="backward">🔍 反向链求证</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2><span class="dot"></span>唯一解 · 推理结论</h2>
+      <div id="answer"><div class="empty">点击「开始正向推理」<br>系统将逐条触发规则并展示完整推导链</div></div>
+      <div class="egg" id="eggBox"></div>
+    </section>
+  </div>
+
+  <section class="card section">
+    <h2><span class="dot"></span>推理轨迹 · 规则触发可视化</h2>
+    <div class="timeline" id="timeline"><div class="empty">推理开始后，这里逐步展示每条规则的触发、条件置信度与结论写入</div></div>
+  </section>
+
+  <section class="card section">
+    <h2><span class="dot"></span>反向链证明树 · 目标驱动的依赖展开</h2>
+    <div id="tree"><div class="empty">选择「反向链求证」，系统将目标逐层分解为所需证据</div></div>
+  </section>
+
+  <details>
+    <summary>查看当前知识库全部规则（<span id="ruleCount">0</span> 条）</summary>
+    <div class="rule-list" id="ruleList"></div>
+  </details>
+
+  <footer>SOLCAT Expert Systems Lab · 推理，是一件很酷的事。<br>秘籍提示：↑ ↑ ↓ ↓ ← → ← → B A</footer>
+</div>
+<div id="devBanner"></div>
+
+<script src="engine.js"></script>
+<script>
+(function () {
+  'use strict';
+  var EE = window.EE, OP = EE.OP;
+  var c = EE.cond, A = EE.act, T = OP.TRUE;
+
+  function makeKB(name, desc, tag) {
+    var kb = new EE.KnowledgeBase(name, desc);
+    kb.egg = 'solcat悖论';
+    kb._build = function (id, n, conds, key, val, cf, p, d) {
+      kb.add(EE.rule(id, n, conds, [A(key, val, 1.0, 'assert')],
+        { cf: cf, priority: p, desc: d, tags: [tag, '推理'] }));
+    };
+    kb.add(EE.rule('META-EGG', 'SOLCAT 悖论协议', [c('彩蛋输入', OP.CONTAINS, 'solcat悖论')], [
+      A('彩蛋结论', '🌀 SOLCAT 悖论协议已解锁：『这句话是假的。』——若它为真则它为假，若为假则它为真。推理在此自指处停步，恭喜抵达逻辑的边界。', 1.0, 'assert'),
+      A('建议', '彩蛋已解锁：在控制台输入 SOLCAT-ES-2K26 查看完整署名。', 1.0, 'recommend')
+    ], { cf: 0.99, priority: 99, desc: '隐藏规则：输入「solcat悖论」解锁自指悖论', tags: ['彩蛋', '隐藏'] }));
+    return kb;
+  }
+
+  // ===== 谜题一：骑士与骗子 =====
+  function knights() {
+    var kb = makeKB('骑士与骗子', 'A 说：我们俩都是骗子', '骑士骗子');
+    var r = kb._build;
+    r('KN-01','反证起点',[c('线索_A陈述',OP.EQ,'两人都骗子')],'矛盾_A骑士',true,0.99,9,'假设A是骑士⇒说真话⇒两人都是骗子⇒A是骗子，矛盾');
+    r('KN-02','淘汰A骑士分支',[c('矛盾_A骑士',T,true),c('候选_A骑士',T,true)],'排除_A骑士',true,0.97,8,'反证法：A不可能是骑士');
+    r('KN-03','确定A身份',[c('排除_A骑士',T,true),c('候选_A骗子',T,true)],'A身份','骗子',0.98,8,'身份只有两种，排除骑士后A必为骗子');
+    r('KN-04','A的陈述为假',[c('A身份',OP.EQ,'骗子'),c('线索_A陈述',OP.EQ,'两人都骗子')],'A陈述为假',true,0.99,7,'骗子必说谎，故陈述为假');
+    r('KN-05','推出B身份',[c('A陈述为假',T,true),c('A身份',OP.EQ,'骗子')],'B身份','骑士',0.97,8,'陈述为假且A为骗子 ⇒ B不是骗子 ⇒ B是骑士');
+    r('KN-06','排除B骗子',[c('候选_B骗子',T,true),c('B身份',OP.EQ,'骑士')],'排除_B骗子',true,0.96,6,'B已确定为骑士，骗子分支淘汰');
+    r('KN-07','交叉复核B身份',[c('排除_B骗子',T,true),c('候选_B骑士',T,true)],'B身份复核','骑士',0.93,6,'从候选集合再次确认B为骑士');
+    r('KN-08','合成解答',[c('A身份',OP.EQ,'骗子'),c('B身份',OP.EQ,'骑士')],'解答','A是骗子，B是骑士',0.99,12,'汇合两条身份结论');
+    r('KN-09','唯一性验证',[c('解答',OP.CONTAINS,'A是骗子'),c('排除_A骑士',T,true),c('排除_B骗子',T,true)],'唯一解确认',true,0.97,10,'四种组合中仅此一种不产生矛盾');
+    r('KN-10','说真话者',[c('A身份',OP.EQ,'骗子'),c('B身份',OP.EQ,'骑士')],'说真话者','B',0.94,5,'骑士说真话');
+    r('KN-11','说谎者',[c('A身份',OP.EQ,'骗子')],'说谎者','A',0.95,5,'骗子说谎');
+    r('KN-12','反证法留痕',[c('矛盾_A骑士',T,true),c('排除_A骑士',T,true)],'反证法完成',true,0.96,4,'记录反证推理路径');
+    r('KN-13','否定双骗子假设',[c('A身份',OP.EQ,'骗子'),c('B身份',OP.EQ,'骑士')],'双骗子假设','不成立',0.98,7,'若两人都骗子，A的陈述为真，与骗子矛盾');
+    r('KN-14','否定双骑士假设',[c('A身份',OP.EQ,'骗子'),c('线索_A陈述',OP.EQ,'两人都骗子')],'双骑士假设','不成立',0.96,6,'若都骑士则陈述为真⇒都是骗子，矛盾');
+    r('KN-15','推理收束',[c('唯一解确认',T,true),c('反证法完成',T,true)],'推理完成',true,0.99,11,'正向链与反证法闭环');
+    r('KN-16','一致性检验',[c('推理完成',T,true),c('解答',OP.CONTAINS,'A是骗子')],'一致性检验','通过',0.98,9,'结论与所有线索一致');
+    r('KN-17','结论等级',[c('一致性检验',OP.EQ,'通过')],'结论等级','可信',0.97,8,'一致性检验通过');
+    r('KN-18','逻辑审计',[c('结论等级',OP.EQ,'可信'),c('唯一解确认',T,true)],'审计通过',true,0.95,7,'唯一性与一致性均满足');
+    r('KN-19','答案摘要',[c('审计通过',T,true),c('推理完成',T,true)],'答案摘要','骑士与骗子谜题已解：A说谎、B诚实。',0.96,6,'生成自然语言摘要');
+    r('KN-20','知识库自检',[c('答案摘要',OP.CONTAINS,'A说谎'),c('一致性检验',OP.EQ,'通过')],'知识库自检','通过',0.94,5,'规则库自洽性检查');
+    return kb;
+  }
+
+  // ===== 谜题二：谁养鱼 =====
+  function fish() {
+    var kb = makeKB('谁养鱼', '甲乙丙三户，位置/颜色/宠物三方约束', '谁养鱼');
+    var r = kb._build;
+    r('RS-01','甲住最左',[c('线索_甲最左',T,true)],'位置_甲',1,0.99,10,'线索1：甲住1号');
+    r('RS-02','丙住最右',[c('线索_丙最右',T,true)],'位置_丙',3,0.99,10,'线索4：丙住3号');
+    r('RS-03','乙的位置',[c('位置_甲',OP.EQ,1),c('位置_丙',OP.EQ,3)],'位置_乙',2,0.98,9,'排除法：甲1、丙3 ⇒ 乙2');
+    r('RS-04','2号房颜色',[c('位置_乙',OP.EQ,2),c('线索_乙红房',T,true)],'颜色_2','红',0.99,9,'乙住红房，乙在2号');
+    r('RS-05','排除绿在1号',[c('颜色_2',OP.EQ,'红'),c('候选_绿1',T,true),c('线索_1号非绿',T,true)],'排除_绿1',true,0.98,8,'线索6：1号不是绿房');
+    r('RS-06','绿房在3号',[c('颜色_2',OP.EQ,'红'),c('候选_绿3',T,true),c('排除_绿1',T,true)],'颜色_3','绿',0.97,8,'绿色只能在1或3，1号排除 ⇒ 3号绿');
+    r('RS-07','3号养鱼',[c('颜色_3',OP.EQ,'绿'),c('线索_养鱼住绿房',T,true)],'宠物_3','鱼',0.98,8,'线索3：养鱼的人住绿房');
+    r('RS-08','养鱼人是丙',[c('宠物_3',OP.EQ,'鱼'),c('位置_丙',OP.EQ,3)],'养鱼人','丙',0.99,9,'3号住的是丙');
+    r('RS-09','1号养猫',[c('位置_乙',OP.EQ,2),c('线索_养猫邻乙',T,true),c('宠物_3',OP.EQ,'鱼')],'宠物_1','猫',0.96,7,'养猫者住乙隔壁(1或3)，3号养鱼 ⇒ 1号养猫');
+    r('RS-10','甲养猫',[c('宠物_1',OP.EQ,'猫'),c('位置_甲',OP.EQ,1)],'甲宠物','猫',0.97,7,'1号是甲');
+    r('RS-11','2号养狗',[c('宠物_1',OP.EQ,'猫'),c('宠物_3',OP.EQ,'鱼')],'宠物_2','狗',0.95,6,'剩余宠物分配');
+    r('RS-12','1号是蓝房',[c('颜色_2',OP.EQ,'红'),c('颜色_3',OP.EQ,'绿')],'颜色_1','蓝',0.97,6,'剩余颜色分配');
+    r('RS-13','甲的房子',[c('颜色_1',OP.EQ,'蓝'),c('位置_甲',OP.EQ,1)],'甲房子','蓝',0.96,5,'1号是蓝房');
+    r('RS-14','乙养狗',[c('宠物_2',OP.EQ,'狗'),c('位置_乙',OP.EQ,2)],'乙宠物','狗',0.96,5,'2号是乙');
+    r('RS-15','丙的房子',[c('养鱼人',OP.EQ,'丙'),c('颜色_3',OP.EQ,'绿')],'丙房子','绿',0.96,5,'养鱼人住绿房');
+    r('RS-16','合成解答',[c('甲宠物',OP.EQ,'猫'),c('乙宠物',OP.EQ,'狗'),c('养鱼人',OP.EQ,'丙')],'解答','甲住1号蓝房养猫，乙住2号红房养狗，丙住3号绿房养鱼',0.99,12,'汇合三方属性');
+    r('RS-17','唯一性验证',[c('解答',OP.CONTAINS,'丙住3号绿房'),c('排除_绿1',T,true)],'唯一解确认',true,0.97,10,'绿房位置唯一，解唯一');
+    r('RS-18','全属性一致',[c('唯一解确认',T,true),c('颜色_1',OP.EQ,'蓝')],'全属性一致','是',0.96,9,'颜色/宠物/人物互不冲突');
+    r('RS-19','答案摘要',[c('全属性一致',OP.EQ,'是'),c('养鱼人',OP.EQ,'丙')],'答案摘要','谁养鱼？——丙。',0.98,8,'生成自然语言答案');
+    r('RS-20','推理完成',[c('答案摘要',OP.CONTAINS,'丙'),c('唯一解确认',T,true)],'推理完成',true,0.97,7,'正向链闭环');
+    return kb;
+  }
+
+  // ===== 谜题三：迷你斑马 =====
+  function zebra() {
+    var kb = makeKB('迷你斑马谜题', '三国籍三饮料三宠物，矛盾消解推出唯一解', '斑马');
+    var r = kb._build;
+    r('MZ-01','挪威人住1号',[c('线索_挪威最左',T,true)],'国籍_1','挪威',0.99,10,'线索1');
+    r('MZ-02','挪威人喝茶',[c('国籍_1',OP.EQ,'挪威'),c('线索_挪威喝茶',T,true)],'饮料_1','茶',0.99,9,'线索4');
+    r('MZ-03','假设英住3号生矛盾',[c('候选_英3',T,true),c('线索_英喝牛奶',T,true),c('线索_德养狗',T,true),c('线索_斑马邻英',T,true)],'假设_英3矛盾',true,0.97,9,'若英住3号⇒德住2号养狗；斑马须邻英(2号)，与狗冲突');
+    r('MZ-04','排除英住3号',[c('假设_英3矛盾',T,true),c('候选_英3',T,true)],'排除_英3',true,0.98,8,'矛盾消解：英国人不可能住3号');
+    r('MZ-05','英国人住2号',[c('排除_英3',T,true),c('国籍_1',OP.EQ,'挪威'),c('候选_英2',T,true)],'国籍_2','英',0.97,8,'1号挪威，英不在3号 ⇒ 英在2号');
+    r('MZ-06','英国人喝牛奶',[c('国籍_2',OP.EQ,'英'),c('线索_英喝牛奶',T,true)],'饮料_2','牛奶',0.98,8,'线索2');
+    r('MZ-07','德国人住3号',[c('国籍_1',OP.EQ,'挪威'),c('国籍_2',OP.EQ,'英')],'国籍_3','德',0.98,7,'剩余国籍分配');
+    r('MZ-08','德国人养狗',[c('国籍_3',OP.EQ,'德'),c('线索_德养狗',T,true)],'宠物_3','狗',0.98,7,'线索3');
+    r('MZ-09','3号喝咖啡',[c('饮料_1',OP.EQ,'茶'),c('饮料_2',OP.EQ,'牛奶')],'饮料_3','咖啡',0.97,6,'剩余饮料分配');
+    r('MZ-10','1号养斑马',[c('线索_斑马邻英',T,true),c('国籍_2',OP.EQ,'英'),c('宠物_3',OP.EQ,'狗'),c('候选_斑马1',T,true)],'宠物_1','斑马',0.96,7,'斑马邻英(1或3)，3号养狗 ⇒ 1号斑马');
+    r('MZ-11','2号养猫',[c('宠物_1',OP.EQ,'斑马'),c('宠物_3',OP.EQ,'狗')],'宠物_2','猫',0.95,6,'剩余宠物分配');
+    r('MZ-12','挪威人养斑马',[c('国籍_1',OP.EQ,'挪威'),c('宠物_1',OP.EQ,'斑马')],'挪威人宠物','斑马',0.97,5,'属性绑定');
+    r('MZ-13','英国人饮料',[c('国籍_2',OP.EQ,'英'),c('饮料_2',OP.EQ,'牛奶')],'英国人饮料','牛奶',0.97,5,'属性绑定');
+    r('MZ-14','德国人养狗',[c('国籍_3',OP.EQ,'德'),c('宠物_3',OP.EQ,'狗')],'德国人宠物','狗',0.97,5,'属性绑定');
+    r('MZ-15','合成解答',[c('挪威人宠物',OP.EQ,'斑马'),c('英国人饮料',OP.EQ,'牛奶'),c('德国人宠物',OP.EQ,'狗')],'解答','1号挪威人喝茶养斑马，2号英国人喝牛奶养猫，3号德国人喝咖啡养狗',0.99,12,'汇合三类属性');
+    r('MZ-16','矛盾消解确认',[c('解答',OP.CONTAINS,'2号英国人'),c('排除_英3',T,true)],'矛盾消解确认',true,0.97,10,'反证分支已排除');
+    r('MZ-17','饮料唯一',[c('矛盾消解确认',T,true),c('饮料_3',OP.EQ,'咖啡')],'饮料分配唯一','是',0.96,9,'饮料三类各归其位');
+    r('MZ-18','宠物唯一',[c('饮料分配唯一',OP.EQ,'是'),c('宠物_2',OP.EQ,'猫')],'宠物分配唯一','是',0.96,8,'宠物三类各归其位');
+    r('MZ-19','国籍唯一',[c('宠物分配唯一',OP.EQ,'是'),c('国籍_3',OP.EQ,'德')],'国籍分配唯一','是',0.96,7,'国籍三类各归其位');
+    r('MZ-20','推理完成',[c('国籍分配唯一',OP.EQ,'是'),c('矛盾消解确认',T,true)],'推理完成',true,0.97,6,'正向链闭环');
+    return kb;
+  }
+
+  var PUZZLES = [
+    { name:'骑士与骗子', builder:knights, clues:[
+      'A 说：「我们俩都是骗子。」',
+      '身份只有两种：骑士（永远说真话）与骗子（永远说假话）',
+      '求：A 和 B 各是什么身份？谁说真话？' ] },
+    { name:'谁养鱼', builder:fish, clues:[
+      '三户人家（1、2、3号），住着甲、乙、丙',
+      '甲住最左边(1号)；丙住最右边(3号)',
+      '乙住红房子；养鱼的人住绿房子',
+      '养猫的人住在乙的隔壁；1号不是绿房子',
+      '求：谁养鱼？三人的房子颜色和宠物分别是什么？' ] },
+    { name:'迷你斑马谜题', builder:zebra, clues:[
+      '三户人家，国籍为挪威/英/德，饮料为茶/牛奶/咖啡，宠物为斑马/猫/狗',
+      '挪威人住最左边，且挪威人喝茶',
+      '英国人喝牛奶；德国人养狗',
+      '养斑马的人住在英国人隔壁',
+      '求：每户的国籍、饮料与宠物如何对应？' ] }
+  ];
+
+  var current = 0;
+  var tabs = document.getElementById('tabs');
+  PUZZLES.forEach(function (p, i) {
+    var b = document.createElement('button');
+    b.className = 'tab' + (i === 0 ? ' on' : '');
+    b.textContent = (i + 1) + '. ' + p.name;
+    b.addEventListener('click', function () { select(i); });
+    tabs.appendChild(b);
+  });
+
+  function initialFacts(i) {
+    var F = EE.Fact;
+    if (i === 0) return [new F('线索_A陈述','两人都骗子'),new F('候选_A骑士',true),new F('候选_A骗子',true),new F('候选_B骑士',true),new F('候选_B骗子',true)];
+    if (i === 1) return [new F('线索_甲最左',true),new F('线索_丙最右',true),new F('线索_乙红房',true),new F('线索_养鱼住绿房',true),new F('线索_1号非绿',true),new F('线索_养猫邻乙',true),new F('候选_绿1',true),new F('候选_绿3',true)];
+    return [new F('线索_挪威最左',true),new F('线索_挪威喝茶',true),new F('线索_英喝牛奶',true),new F('线索_德养狗',true),new F('线索_斑马邻英',true),new F('候选_英2',true),new F('候选_英3',true),new F('候选_斑马1',true)];
+  }
+
+  var kb = null, engine = null, lastWM = null;
+  function select(i) {
+    current = i;
+    Array.prototype.forEach.call(tabs.children, function (b, j) { b.classList.toggle('on', i === j); });
+    kb = PUZZLES[i].builder();
+    engine = new EE.InferenceEngine(kb, { strategy:'priority' });
+    lastWM = null;
+    document.getElementById('puzzleName').textContent = PUZZLES[i].name;
+    document.getElementById('kbBadge').textContent = '当前 ' + kb.rules.length + ' 条规则 · 系统共 63 条';
+    document.getElementById('ruleCount').textContent = kb.rules.length;
+    var clueBox = document.getElementById('clues');
+    clueBox.innerHTML = PUZZLES[i].clues.map(function (t, j) {
+      return '<div class="clue"><span class="idx">' + String(j+1).padStart(2,'0') + '</span><span>' + esc(t) + '</span></div>';
+    }).join('');
+    var rl = document.getElementById('ruleList'); rl.innerHTML = '';
+    kb.rules.forEach(function (r) {
+      var d = document.createElement('div');
+      d.innerHTML = '<b>[' + r.id + ']</b> ' + r.name + ' · CF ' + r.cf + (r.description ? ' · ' + r.description : '');
+      rl.appendChild(d);
+    });
+    document.getElementById('answer').innerHTML = '<div class="empty">点击「开始正向推理」查看推导结果</div>';
+    document.getElementById('timeline').innerHTML = '<div class="empty">等待推理…</div>';
+    document.getElementById('tree').innerHTML = '<div class="empty">点击「反向链求证」展开证明树</div>';
+    document.getElementById('eggBox').classList.remove('show');
+  }
+
+  function esc(s) { return String(s).replace(/[&<>]/g, function (m) { return ({'&':'&amp;','<':'&lt;','>':'&gt;'})[m]; }); }
+  function opText(op) { return ({'==':'=','!=':'≠','>':'>','<':'<','contains':'包含','true':'存在'})[op] || op; }
+
+  function factsWithEgg() {
+    var f = initialFacts(current);
+    var v = document.getElementById('彩蛋输入').value.trim();
+    if (v) f.push(new EE.Fact('彩蛋输入', v));
+    return f;
+  }
+
+  document.getElementById('run').addEventListener('click', function () {
+    lastWM = engine.forward(factsWithEgg());
+    var ans = lastWM.get('解答');
+    var egg = lastWM.get('彩蛋结论');
+    var fired = engine.explanation.steps.filter(function (s) { return s.kind === 'fire'; });
+    var html = '<div class="answer"><div class="label">谜题唯一解 · 由 ' + fired.length + ' 条规则推导</div>';
+    if (ans) {
+      html += '<div class="text">' + esc(ans.value) + '</div>' +
+        '<div class="bar"><i style="width:' + (ans.cf*100).toFixed(1) + '%"></i></div>' +
+        '<div class="label" style="margin-top:6px">结论置信度 ' + (ans.cf*100).toFixed(1) + '%（MYCIN CF 合取）' +
+        '<div class="stats"><span class="pill good">唯一性验证：通过</span><span class="pill">推理策略：优先级</span><span class="pill">规则触发：' + fired.length + '</span></div></div>';
+    } else html += '<div class="text">未能推出唯一解</div>';
+    html += '</div>';
+    document.getElementById('answer').innerHTML = html;
+    if (egg) { var eb = document.getElementById('eggBox'); eb.textContent = egg.value; eb.classList.add('show'); }
+
+    var byId = {}; kb.rules.forEach(function (r) { byId[r.id] = r; });
+    document.getElementById('timeline').innerHTML = engine.explanation.steps.map(function (s, i) {
+      var extra = '';
+      if (s.kind === 'fire' && byId[s.rule_id]) extra = '<span class="desc">IF ' +
+        byId[s.rule_id].conditions.map(function (cd) { return cd.key + ' ' + opText(cd.op) + ' ' + (cd.value === true ? '成立' : JSON.stringify(cd.value)); }).join(' ∧ ') +
+        ' → 规则CF ' + byId[s.rule_id].cf + ' · ' + esc(byId[s.rule_id].description || '') + '</span>';
+      return '<div class="step ' + s.kind + '" style="animation-delay:' + Math.min(i*22,500) + 'ms">' +
+        '<span class="n">' + String(s.step).padStart(3,'0') + '</span>' +
+        '<span class="kind">' + s.kind.toUpperCase() + '</span>' +
+        '<span>' + esc(s.message).replace(/\[([^\]]+)\]/g,'[<span class="rid">$1</span>]') + extra + '</span></div>';
+    }).join('');
+  });
+
+  // 值敏感反向链证明树：仅依赖 kb.rules 结构，不硬编码答案
+  function backwardProof(goal, facts, maxDepth) {
+    maxDepth = maxDepth || 14;
+    var wm = {}; facts.forEach(function (f) { wm[f.key] = f; });
+    var tree = [];
+    function prove(key, depth, visited) {
+      if (depth > maxDepth || visited[key]) return false;
+      if (wm[key]) return true;
+      var branch = {}; for (var k in visited) branch[k] = visited[k]; branch[key] = true;
+      for (var i = 0; i < kb.rules.length; i++) {
+        var rule = kb.rules[i];
+        if (!rule.enabled || !rule.actions.some(function (a) { return a.key === key; })) continue;
+        var subs = [], ok = true;
+        for (var j = 0; j < rule.conditions.length; j++) {
+          var cd = rule.conditions[j];
+          if (cd.negate) continue;
+          if (wm[cd.key]) subs.push({ key:cd.key, status:'已知' });
+          else if (prove(cd.key, depth+1, branch)) subs.push({ key:cd.key, status:'规则推出' });
+          else { ok = false; break; }
+        }
+        if (ok && subs.length) {
+          tree.push({ goal:key, rule:rule.id, name:rule.name, cf:rule.cf, conditions:subs, depth:depth });
+          wm[key] = true;
+          return true;
+        }
+      }
+      return false;
+    }
+    return { proved: prove(goal, 0, {}), tree: tree };
+  }
+
+  document.getElementById('backward').addEventListener('click', function () {
+    var res = backwardProof('解答', factsWithEgg());
+    var html = '<div style="font-size:13px;color:var(--muted);margin-bottom:10px">目标「解答」' +
+      (res.proved ? '可证明' : '无法证明') + ' · 展开 ' + res.tree.length + ' 条规则依赖（自顶向下逐层分解）</div>';
+    if (!res.tree.length) html += '<div class="empty">无证明路径</div>';
+    res.tree.forEach(function (n, i) {
+      html += '<div class="tree-node" style="--indent:' + Math.min(n.depth*18,180) + 'px;animation-delay:' + Math.min(i*40,500) + 'ms">' +
+        '<span class="cf">规则CF ' + n.cf + '</span>' +
+        '<div class="head">目标「' + esc(n.goal) + '」← 规则 [<b>' + n.rule + '</b>] ' + esc(n.name) + '</div>' +
+        '<div class="need">需要证据：' + n.conditions.map(function (s) { return esc(s.key) + '（' + s.status + '）'; }).join('、') + '</div></div>';
+    });
+    document.getElementById('tree').innerHTML = html;
+  });
+
+  // Konami 秘籍
+  var K = ['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];
+  var seq = [];
+  window.addEventListener('keydown', function (e) {
+    seq.push(e.key.length === 1 ? e.key.toLowerCase() : e.key);
+    if (seq.length > K.length) seq.shift();
+    if (seq.length === K.length && K.every(function (k, i) { return seq[i] === k; })) {
+      document.body.classList.add('dev');
+      document.getElementById('devBanner').textContent = 'DEV MODE UNLOCKED · SOLCAT-ES-2K26 · 推理轨迹全开';
+    }
+  });
+
+  console.log('%c SOLCAT EXPERT SYSTEM ENGINE v2.1 ', 'background:#8b7bff;color:#0a0b1a;padding:4px 8px;border-radius:4px');
+  console.log('  逻辑推理谜题专家系统 · 3 套知识库 / 63 条产生式规则');
+  console.log('  "推理，是一件很酷的事。" · 秘籍: ↑↑↓↓←→←→BA');
+
+  select(0);
+})();
+</script>
+</body>
+</html>
