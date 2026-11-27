@@ -1,0 +1,799 @@
+{
+  "name": "谁养鱼",
+  "description": "甲乙丙三户，由位置/颜色/宠物线索推出唯一解",
+  "version": "2.1",
+  "author": "SOLCAT Expert Systems Lab",
+  "rules": [
+    {
+      "id": "RS-01",
+      "name": "甲住最左",
+      "conditions": [
+        {
+          "key": "线索_甲最左",
+          "op": "true",
+          "value": true,
+          "required": true,
+          "negate": false
+        }
+      ],
+      "actions": [
+        {
+          "key": "位置_甲",
+          "value": 1,
+          "cf": 1.0,
+          "type": "assert"
+        }
+      ],
+      "cf": 0.99,
+      "priority": 10,
+      "description": "线索1：甲住1号",
+      "enabled": true,
+      "tags": [
+        "谁养鱼",
+        "推理"
+      ],
+      "fire_count": 0
+    },
+    {
+      "id": "RS-02",
+      "name": "丙住最右",
+      "conditions": [
+        {
+          "key": "线索_丙最右",
+          "op": "true",
+          "value": true,
+          "required": true,
+          "negate": false
+        }
+      ],
+      "actions": [
+        {
+          "key": "位置_丙",
+          "value": 3,
+          "cf": 1.0,
+          "type": "assert"
+        }
+      ],
+      "cf": 0.99,
+      "priority": 10,
+      "description": "线索4：丙住3号",
+      "enabled": true,
+      "tags": [
+        "谁养鱼",
+        "推理"
+      ],
+      "fire_count": 0
+    },
+    {
+      "id": "RS-03",
+      "name": "乙的位置",
+      "conditions": [
+        {
+          "key": "位置_甲",
+          "op": "==",
+          "value": 1,
+          "required": true,
+          "negate": false
+        },
+        {
+          "key": "位置_丙",
+          "op": "==",
+          "value": 3,
+          "required": true,
+          "negate": false
+        }
+      ],
+      "actions": [
+        {
+          "key": "位置_乙",
+          "value": 2,
+          "cf": 1.0,
+          "type": "assert"
+        }
+      ],
+      "cf": 0.98,
+      "priority": 9,
+      "description": "排除法：甲1、丙3 ⇒ 乙2",
+      "enabled": true,
+      "tags": [
+        "谁养鱼",
+        "推理"
+      ],
+      "fire_count": 0
+    },
+    {
+      "id": "RS-04",
+      "name": "2号房颜色",
+      "conditions": [
+        {
+          "key": "位置_乙",
+          "op": "==",
+          "value": 2,
+          "required": true,
+          "negate": false
+        },
+        {
+          "key": "线索_乙红房",
+          "op": "true",
+          "value": true,
+          "required": true,
+          "negate": false
+        }
+      ],
+      "actions": [
+        {
+          "key": "颜色_2",
+          "value": "红",
+          "cf": 1.0,
+          "type": "assert"
+        }
+      ],
+      "cf": 0.99,
+      "priority": 9,
+      "description": "乙住红房，乙在2号",
+      "enabled": true,
+      "tags": [
+        "谁养鱼",
+        "推理"
+      ],
+      "fire_count": 0
+    },
+    {
+      "id": "RS-05",
+      "name": "排除绿在1号",
+      "conditions": [
+        {
+          "key": "颜色_2",
+          "op": "==",
+          "value": "红",
+          "required": true,
+          "negate": false
+        },
+        {
+          "key": "候选_绿1",
+          "op": "true",
+          "value": true,
+          "required": true,
+          "negate": false
+        },
+        {
+          "key": "线索_1号非绿",
+          "op": "true",
+          "value": true,
+          "required": true,
+          "negate": false
+        }
+      ],
+      "actions": [
+        {
+          "key": "排除_绿1",
+          "value": true,
+          "cf": 1.0,
+          "type": "assert"
+        }
+      ],
+      "cf": 0.98,
+      "priority": 8,
+      "description": "线索6：1号不是绿房",
+      "enabled": true,
+      "tags": [
+        "谁养鱼",
+        "推理"
+      ],
+      "fire_count": 0
+    },
+    {
+      "id": "RS-06",
+      "name": "绿房在3号",
+      "conditions": [
+        {
+          "key": "颜色_2",
+          "op": "==",
+          "value": "红",
+          "required": true,
+          "negate": false
+        },
+        {
+          "key": "候选_绿3",
+          "op": "true",
+          "value": true,
+          "required": true,
+          "negate": false
+        },
+        {
+          "key": "排除_绿1",
+          "op": "true",
+          "value": true,
+          "required": true,
+          "negate": false
+        }
+      ],
+      "actions": [
+        {
+          "key": "颜色_3",
+          "value": "绿",
+          "cf": 1.0,
+          "type": "assert"
+        }
+      ],
+      "cf": 0.97,
+      "priority": 8,
+      "description": "绿色只能在1或3（2号红），1号排除 ⇒ 3号绿",
+      "enabled": true,
+      "tags": [
+        "谁养鱼",
+        "推理"
+      ],
+      "fire_count": 0
+    },
+    {
+      "id": "RS-07",
+      "name": "3号养鱼",
+      "conditions": [
+        {
+          "key": "颜色_3",
+          "op": "==",
+          "value": "绿",
+          "required": true,
+          "negate": false
+        },
+        {
+          "key": "线索_养鱼住绿房",
+          "op": "true",
+          "value": true,
+          "required": true,
+          "negate": false
+        }
+      ],
+      "actions": [
+        {
+          "key": "宠物_3",
+          "value": "鱼",
+          "cf": 1.0,
+          "type": "assert"
+        }
+      ],
+      "cf": 0.98,
+      "priority": 8,
+      "description": "线索3：养鱼的人住绿房",
+      "enabled": true,
+      "tags": [
+        "谁养鱼",
+        "推理"
+      ],
+      "fire_count": 0
+    },
+    {
+      "id": "RS-08",
+      "name": "养鱼人是丙",
+      "conditions": [
+        {
+          "key": "宠物_3",
+          "op": "==",
+          "value": "鱼",
+          "required": true,
+          "negate": false
+        },
+        {
+          "key": "位置_丙",
+          "op": "==",
+          "value": 3,
+          "required": true,
+          "negate": false
+        }
+      ],
+      "actions": [
+        {
+          "key": "养鱼人",
+          "value": "丙",
+          "cf": 1.0,
+          "type": "assert"
+        }
+      ],
+      "cf": 0.99,
+      "priority": 9,
+      "description": "3号住的是丙",
+      "enabled": true,
+      "tags": [
+        "谁养鱼",
+        "推理"
+      ],
+      "fire_count": 0
+    },
+    {
+      "id": "RS-09",
+      "name": "1号养猫",
+      "conditions": [
+        {
+          "key": "位置_乙",
+          "op": "==",
+          "value": 2,
+          "required": true,
+          "negate": false
+        },
+        {
+          "key": "线索_养猫邻乙",
+          "op": "true",
+          "value": true,
+          "required": true,
+          "negate": false
+        },
+        {
+          "key": "宠物_3",
+          "op": "==",
+          "value": "鱼",
+          "required": true,
+          "negate": false
+        }
+      ],
+      "actions": [
+        {
+          "key": "宠物_1",
+          "value": "猫",
+          "cf": 1.0,
+          "type": "assert"
+        }
+      ],
+      "cf": 0.96,
+      "priority": 7,
+      "description": "线索5：养猫者住乙隔壁(1或3)；3号养鱼 ⇒ 1号养猫",
+      "enabled": true,
+      "tags": [
+        "谁养鱼",
+        "推理"
+      ],
+      "fire_count": 0
+    },
+    {
+      "id": "RS-10",
+      "name": "甲养猫",
+      "conditions": [
+        {
+          "key": "宠物_1",
+          "op": "==",
+          "value": "猫",
+          "required": true,
+          "negate": false
+        },
+        {
+          "key": "位置_甲",
+          "op": "==",
+          "value": 1,
+          "required": true,
+          "negate": false
+        }
+      ],
+      "actions": [
+        {
+          "key": "甲宠物",
+          "value": "猫",
+          "cf": 1.0,
+          "type": "assert"
+        }
+      ],
+      "cf": 0.97,
+      "priority": 7,
+      "description": "1号是甲",
+      "enabled": true,
+      "tags": [
+        "谁养鱼",
+        "推理"
+      ],
+      "fire_count": 0
+    },
+    {
+      "id": "RS-11",
+      "name": "2号养狗",
+      "conditions": [
+        {
+          "key": "宠物_1",
+          "op": "==",
+          "value": "猫",
+          "required": true,
+          "negate": false
+        },
+        {
+          "key": "宠物_3",
+          "op": "==",
+          "value": "鱼",
+          "required": true,
+          "negate": false
+        }
+      ],
+      "actions": [
+        {
+          "key": "宠物_2",
+          "value": "狗",
+          "cf": 1.0,
+          "type": "assert"
+        }
+      ],
+      "cf": 0.95,
+      "priority": 6,
+      "description": "剩余宠物分配",
+      "enabled": true,
+      "tags": [
+        "谁养鱼",
+        "推理"
+      ],
+      "fire_count": 0
+    },
+    {
+      "id": "RS-12",
+      "name": "1号是蓝房",
+      "conditions": [
+        {
+          "key": "颜色_2",
+          "op": "==",
+          "value": "红",
+          "required": true,
+          "negate": false
+        },
+        {
+          "key": "颜色_3",
+          "op": "==",
+          "value": "绿",
+          "required": true,
+          "negate": false
+        }
+      ],
+      "actions": [
+        {
+          "key": "颜色_1",
+          "value": "蓝",
+          "cf": 1.0,
+          "type": "assert"
+        }
+      ],
+      "cf": 0.97,
+      "priority": 6,
+      "description": "剩余颜色分配",
+      "enabled": true,
+      "tags": [
+        "谁养鱼",
+        "推理"
+      ],
+      "fire_count": 0
+    },
+    {
+      "id": "RS-13",
+      "name": "甲的房子",
+      "conditions": [
+        {
+          "key": "颜色_1",
+          "op": "==",
+          "value": "蓝",
+          "required": true,
+          "negate": false
+        },
+        {
+          "key": "位置_甲",
+          "op": "==",
+          "value": 1,
+          "required": true,
+          "negate": false
+        }
+      ],
+      "actions": [
+        {
+          "key": "甲房子",
+          "value": "蓝",
+          "cf": 1.0,
+          "type": "assert"
+        }
+      ],
+      "cf": 0.96,
+      "priority": 5,
+      "description": "1号是蓝房",
+      "enabled": true,
+      "tags": [
+        "谁养鱼",
+        "推理"
+      ],
+      "fire_count": 0
+    },
+    {
+      "id": "RS-14",
+      "name": "乙养狗",
+      "conditions": [
+        {
+          "key": "宠物_2",
+          "op": "==",
+          "value": "狗",
+          "required": true,
+          "negate": false
+        },
+        {
+          "key": "位置_乙",
+          "op": "==",
+          "value": 2,
+          "required": true,
+          "negate": false
+        }
+      ],
+      "actions": [
+        {
+          "key": "乙宠物",
+          "value": "狗",
+          "cf": 1.0,
+          "type": "assert"
+        }
+      ],
+      "cf": 0.96,
+      "priority": 5,
+      "description": "2号是乙",
+      "enabled": true,
+      "tags": [
+        "谁养鱼",
+        "推理"
+      ],
+      "fire_count": 0
+    },
+    {
+      "id": "RS-15",
+      "name": "丙的房子",
+      "conditions": [
+        {
+          "key": "养鱼人",
+          "op": "==",
+          "value": "丙",
+          "required": true,
+          "negate": false
+        },
+        {
+          "key": "颜色_3",
+          "op": "==",
+          "value": "绿",
+          "required": true,
+          "negate": false
+        }
+      ],
+      "actions": [
+        {
+          "key": "丙房子",
+          "value": "绿",
+          "cf": 1.0,
+          "type": "assert"
+        }
+      ],
+      "cf": 0.96,
+      "priority": 5,
+      "description": "养鱼人住绿房",
+      "enabled": true,
+      "tags": [
+        "谁养鱼",
+        "推理"
+      ],
+      "fire_count": 0
+    },
+    {
+      "id": "RS-16",
+      "name": "合成解答",
+      "conditions": [
+        {
+          "key": "甲宠物",
+          "op": "==",
+          "value": "猫",
+          "required": true,
+          "negate": false
+        },
+        {
+          "key": "乙宠物",
+          "op": "==",
+          "value": "狗",
+          "required": true,
+          "negate": false
+        },
+        {
+          "key": "养鱼人",
+          "op": "==",
+          "value": "丙",
+          "required": true,
+          "negate": false
+        }
+      ],
+      "actions": [
+        {
+          "key": "解答",
+          "value": "甲住1号蓝房养猫，乙住2号红房养狗，丙住3号绿房养鱼",
+          "cf": 1.0,
+          "type": "assert"
+        }
+      ],
+      "cf": 0.99,
+      "priority": 12,
+      "description": "汇合三方属性",
+      "enabled": true,
+      "tags": [
+        "谁养鱼",
+        "推理"
+      ],
+      "fire_count": 0
+    },
+    {
+      "id": "RS-17",
+      "name": "唯一性验证",
+      "conditions": [
+        {
+          "key": "解答",
+          "op": "contains",
+          "value": "丙住3号绿房",
+          "required": true,
+          "negate": false
+        },
+        {
+          "key": "排除_绿1",
+          "op": "true",
+          "value": true,
+          "required": true,
+          "negate": false
+        }
+      ],
+      "actions": [
+        {
+          "key": "唯一解确认",
+          "value": true,
+          "cf": 1.0,
+          "type": "assert"
+        }
+      ],
+      "cf": 0.97,
+      "priority": 10,
+      "description": "绿房位置唯一，解唯一",
+      "enabled": true,
+      "tags": [
+        "谁养鱼",
+        "推理"
+      ],
+      "fire_count": 0
+    },
+    {
+      "id": "RS-18",
+      "name": "全属性一致",
+      "conditions": [
+        {
+          "key": "唯一解确认",
+          "op": "true",
+          "value": true,
+          "required": true,
+          "negate": false
+        },
+        {
+          "key": "颜色_1",
+          "op": "==",
+          "value": "蓝",
+          "required": true,
+          "negate": false
+        }
+      ],
+      "actions": [
+        {
+          "key": "全属性一致",
+          "value": "是",
+          "cf": 1.0,
+          "type": "assert"
+        }
+      ],
+      "cf": 0.96,
+      "priority": 9,
+      "description": "颜色/宠物/人物三方属性互不冲突",
+      "enabled": true,
+      "tags": [
+        "谁养鱼",
+        "推理"
+      ],
+      "fire_count": 0
+    },
+    {
+      "id": "RS-19",
+      "name": "答案摘要",
+      "conditions": [
+        {
+          "key": "全属性一致",
+          "op": "==",
+          "value": "是",
+          "required": true,
+          "negate": false
+        },
+        {
+          "key": "养鱼人",
+          "op": "==",
+          "value": "丙",
+          "required": true,
+          "negate": false
+        }
+      ],
+      "actions": [
+        {
+          "key": "答案摘要",
+          "value": "谁养鱼？——丙。",
+          "cf": 1.0,
+          "type": "assert"
+        }
+      ],
+      "cf": 0.98,
+      "priority": 8,
+      "description": "生成自然语言答案",
+      "enabled": true,
+      "tags": [
+        "谁养鱼",
+        "推理"
+      ],
+      "fire_count": 0
+    },
+    {
+      "id": "RS-20",
+      "name": "推理完成",
+      "conditions": [
+        {
+          "key": "答案摘要",
+          "op": "contains",
+          "value": "丙",
+          "required": true,
+          "negate": false
+        },
+        {
+          "key": "唯一解确认",
+          "op": "true",
+          "value": true,
+          "required": true,
+          "negate": false
+        }
+      ],
+      "actions": [
+        {
+          "key": "推理完成",
+          "value": true,
+          "cf": 1.0,
+          "type": "assert"
+        }
+      ],
+      "cf": 0.97,
+      "priority": 7,
+      "description": "正向链闭环",
+      "enabled": true,
+      "tags": [
+        "谁养鱼",
+        "推理"
+      ],
+      "fire_count": 0
+    },
+    {
+      "id": "META-EGG",
+      "name": "SOLCAT 悖论协议",
+      "conditions": [
+        {
+          "key": "彩蛋输入",
+          "op": "contains",
+          "value": "solcat悖论",
+          "required": true,
+          "negate": false
+        }
+      ],
+      "actions": [
+        {
+          "key": "彩蛋结论",
+          "value": "🌀 SOLCAT 悖论协议已解锁：『这句话是假的。』——如果它为真，则它为假；如果它为假，则它为真。推理在此自指处停步，恭喜你抵达逻辑的边界。",
+          "cf": 1.0,
+          "type": "assert"
+        },
+        {
+          "key": "建议",
+          "value": "彩蛋已解锁：在控制台输入 SOLCAT-ES-2K26 查看完整署名。",
+          "cf": 1.0,
+          "type": "recommend"
+        }
+      ],
+      "cf": 0.99,
+      "priority": 99,
+      "description": "隐藏规则：输入「solcat悖论」解锁自指悖论",
+      "enabled": true,
+      "tags": [
+        "隐藏",
+        "彩蛋"
+      ],
+      "fire_count": 0
+    }
+  ],
+  "egg": "solcat悖论"
+}
