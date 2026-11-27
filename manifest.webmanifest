@@ -1,0 +1,13 @@
+{
+  "name": "逻辑推理谜题专家系统",
+  "short_name": "逻辑谜题ES",
+  "description": "用产生式规则解决经典逻辑谜题，可视化正向链与反向链推理",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0a0b1a",
+  "theme_color": "#8b7bff",
+  "lang": "zh-CN",
+  "icons": [
+    { "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%23141633'/%3E%3Ctext x='96' y='130' font-size='96' text-anchor='middle'%3E%F0%9F%A7%A9%3C/text%3E%3C/svg%3E", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
