@@ -1,0 +1,820 @@
+{
+  "name": "迷你斑马谜题",
+  "description": "三国籍三饮料三宠物，通过矛盾消解推出唯一解",
+  "version": "2.1",
+  "author": "SOLCAT Expert Systems Lab",
+  "rules": [
+    {
+      "id": "MZ-01",
+      "name": "挪威人住1号",
+      "conditions": [
+        {
+          "key": "线索_挪威最左",
+          "op": "true",
+          "value": true,
+          "required": true,
+          "negate": false
+        }
+      ],
+      "actions": [
+        {
+          "key": "国籍_1",
+          "value": "挪威",
+          "cf": 1.0,
+          "type": "assert"
+        }
+      ],
+      "cf": 0.99,
+      "priority": 10,
+      "description": "线索1",
+      "enabled": true,
+      "tags": [
+        "斑马",
+        "推理"
+      ],
+      "fire_count": 0
+    },
+    {
+      "id": "MZ-02",
+      "name": "挪威人喝茶",
+      "conditions": [
+        {
+          "key": "国籍_1",
+          "op": "==",
+          "value": "挪威",
+          "required": true,
+          "negate": false
+        },
+        {
+          "key": "线索_挪威喝茶",
+          "op": "true",
+          "value": true,
+          "required": true,
+          "negate": false
+        }
+      ],
+      "actions": [
+        {
+          "key": "饮料_1",
+          "value": "茶",
+          "cf": 1.0,
+          "type": "assert"
+        }
+      ],
+      "cf": 0.99,
+      "priority": 9,
+      "description": "线索4",
+      "enabled": true,
+      "tags": [
+        "斑马",
+        "推理"
+      ],
+      "fire_count": 0
+    },
+    {
+      "id": "MZ-03",
+      "name": "假设英住3号生矛盾",
+      "conditions": [
+        {
+          "key": "候选_英3",
+          "op": "true",
+          "value": true,
+          "required": true,
+          "negate": false
+        },
+        {
+          "key": "线索_英喝牛奶",
+          "op": "true",
+          "value": true,
+          "required": true,
+          "negate": false
+        },
+        {
+          "key": "线索_德养狗",
+          "op": "true",
+          "value": true,
+          "required": true,
+          "negate": false
+        },
+        {
+          "key": "线索_斑马邻英",
+          "op": "true",
+          "value": true,
+          "required": true,
+          "negate": false
+        }
+      ],
+      "actions": [
+        {
+          "key": "假设_英3矛盾",
+          "value": true,
+          "cf": 1.0,
+          "type": "assert"
+        }
+      ],
+      "cf": 0.97,
+      "priority": 9,
+      "description": "若英住3号⇒德住2号养狗；斑马须邻英(2号)，与狗冲突",
+      "enabled": true,
+      "tags": [
+        "斑马",
+        "推理"
+      ],
+      "fire_count": 0
+    },
+    {
+      "id": "MZ-04",
+      "name": "排除英住3号",
+      "conditions": [
+        {
+          "key": "假设_英3矛盾",
+          "op": "true",
+          "value": true,
+          "required": true,
+          "negate": false
+        },
+        {
+          "key": "候选_英3",
+          "op": "true",
+          "value": true,
+          "required": true,
+          "negate": false
+        }
+      ],
+      "actions": [
+        {
+          "key": "排除_英3",
+          "value": true,
+          "cf": 1.0,
+          "type": "assert"
+        }
+      ],
+      "cf": 0.98,
+      "priority": 8,
+      "description": "矛盾消解：英国人不可能住3号",
+      "enabled": true,
+      "tags": [
+        "斑马",
+        "推理"
+      ],
+      "fire_count": 0
+    },
+    {
+      "id": "MZ-05",
+      "name": "英国人住2号",
+      "conditions": [
+        {
+          "key": "排除_英3",
+          "op": "true",
+          "value": true,
+          "required": true,
+          "negate": false
+        },
+        {
+          "key": "国籍_1",
+          "op": "==",
+          "value": "挪威",
+          "required": true,
+          "negate": false
+        },
+        {
+          "key": "候选_英2",
+          "op": "true",
+          "value": true,
+          "required": true,
+          "negate": false
+        }
+      ],
+      "actions": [
+        {
+          "key": "国籍_2",
+          "value": "英",
+          "cf": 1.0,
+          "type": "assert"
+        }
+      ],
+      "cf": 0.97,
+      "priority": 8,
+      "description": "1号挪威，英不在3号 ⇒ 英在2号",
+      "enabled": true,
+      "tags": [
+        "斑马",
+        "推理"
+      ],
+      "fire_count": 0
+    },
+    {
+      "id": "MZ-06",
+      "name": "英国人喝牛奶",
+      "conditions": [
+        {
+          "key": "国籍_2",
+          "op": "==",
+          "value": "英",
+          "required": true,
+          "negate": false
+        },
+        {
+          "key": "线索_英喝牛奶",
+          "op": "true",
+          "value": true,
+          "required": true,
+          "negate": false
+        }
+      ],
+      "actions": [
+        {
+          "key": "饮料_2",
+          "value": "牛奶",
+          "cf": 1.0,
+          "type": "assert"
+        }
+      ],
+      "cf": 0.98,
+      "priority": 8,
+      "description": "线索2",
+      "enabled": true,
+      "tags": [
+        "斑马",
+        "推理"
+      ],
+      "fire_count": 0
+    },
+    {
+      "id": "MZ-07",
+      "name": "德国人住3号",
+      "conditions": [
+        {
+          "key": "国籍_1",
+          "op": "==",
+          "value": "挪威",
+          "required": true,
+          "negate": false
+        },
+        {
+          "key": "国籍_2",
+          "op": "==",
+          "value": "英",
+          "required": true,
+          "negate": false
+        }
+      ],
+      "actions": [
+        {
+          "key": "国籍_3",
+          "value": "德",
+          "cf": 1.0,
+          "type": "assert"
+        }
+      ],
+      "cf": 0.98,
+      "priority": 7,
+      "description": "剩余国籍分配",
+      "enabled": true,
+      "tags": [
+        "斑马",
+        "推理"
+      ],
+      "fire_count": 0
+    },
+    {
+      "id": "MZ-08",
+      "name": "德国人养狗",
+      "conditions": [
+        {
+          "key": "国籍_3",
+          "op": "==",
+          "value": "德",
+          "required": true,
+          "negate": false
+        },
+        {
+          "key": "线索_德养狗",
+          "op": "true",
+          "value": true,
+          "required": true,
+          "negate": false
+        }
+      ],
+      "actions": [
+        {
+          "key": "宠物_3",
+          "value": "狗",
+          "cf": 1.0,
+          "type": "assert"
+        }
+      ],
+      "cf": 0.98,
+      "priority": 7,
+      "description": "线索3",
+      "enabled": true,
+      "tags": [
+        "斑马",
+        "推理"
+      ],
+      "fire_count": 0
+    },
+    {
+      "id": "MZ-09",
+      "name": "3号喝咖啡",
+      "conditions": [
+        {
+          "key": "饮料_1",
+          "op": "==",
+          "value": "茶",
+          "required": true,
+          "negate": false
+        },
+        {
+          "key": "饮料_2",
+          "op": "==",
+          "value": "牛奶",
+          "required": true,
+          "negate": false
+        }
+      ],
+      "actions": [
+        {
+          "key": "饮料_3",
+          "value": "咖啡",
+          "cf": 1.0,
+          "type": "assert"
+        }
+      ],
+      "cf": 0.97,
+      "priority": 6,
+      "description": "剩余饮料分配",
+      "enabled": true,
+      "tags": [
+        "斑马",
+        "推理"
+      ],
+      "fire_count": 0
+    },
+    {
+      "id": "MZ-10",
+      "name": "1号养斑马",
+      "conditions": [
+        {
+          "key": "线索_斑马邻英",
+          "op": "true",
+          "value": true,
+          "required": true,
+          "negate": false
+        },
+        {
+          "key": "国籍_2",
+          "op": "==",
+          "value": "英",
+          "required": true,
+          "negate": false
+        },
+        {
+          "key": "宠物_3",
+          "op": "==",
+          "value": "狗",
+          "required": true,
+          "negate": false
+        },
+        {
+          "key": "候选_斑马1",
+          "op": "true",
+          "value": true,
+          "required": true,
+          "negate": false
+        }
+      ],
+      "actions": [
+        {
+          "key": "宠物_1",
+          "value": "斑马",
+          "cf": 1.0,
+          "type": "assert"
+        }
+      ],
+      "cf": 0.96,
+      "priority": 7,
+      "description": "线索5：斑马邻英(1或3)；3号养狗 ⇒ 1号斑马",
+      "enabled": true,
+      "tags": [
+        "斑马",
+        "推理"
+      ],
+      "fire_count": 0
+    },
+    {
+      "id": "MZ-11",
+      "name": "2号养猫",
+      "conditions": [
+        {
+          "key": "宠物_1",
+          "op": "==",
+          "value": "斑马",
+          "required": true,
+          "negate": false
+        },
+        {
+          "key": "宠物_3",
+          "op": "==",
+          "value": "狗",
+          "required": true,
+          "negate": false
+        }
+      ],
+      "actions": [
+        {
+          "key": "宠物_2",
+          "value": "猫",
+          "cf": 1.0,
+          "type": "assert"
+        }
+      ],
+      "cf": 0.95,
+      "priority": 6,
+      "description": "剩余宠物分配",
+      "enabled": true,
+      "tags": [
+        "斑马",
+        "推理"
+      ],
+      "fire_count": 0
+    },
+    {
+      "id": "MZ-12",
+      "name": "挪威人养斑马",
+      "conditions": [
+        {
+          "key": "国籍_1",
+          "op": "==",
+          "value": "挪威",
+          "required": true,
+          "negate": false
+        },
+        {
+          "key": "宠物_1",
+          "op": "==",
+          "value": "斑马",
+          "required": true,
+          "negate": false
+        }
+      ],
+      "actions": [
+        {
+          "key": "挪威人宠物",
+          "value": "斑马",
+          "cf": 1.0,
+          "type": "assert"
+        }
+      ],
+      "cf": 0.97,
+      "priority": 5,
+      "description": "属性绑定",
+      "enabled": true,
+      "tags": [
+        "斑马",
+        "推理"
+      ],
+      "fire_count": 0
+    },
+    {
+      "id": "MZ-13",
+      "name": "英国人喝牛奶",
+      "conditions": [
+        {
+          "key": "国籍_2",
+          "op": "==",
+          "value": "英",
+          "required": true,
+          "negate": false
+        },
+        {
+          "key": "饮料_2",
+          "op": "==",
+          "value": "牛奶",
+          "required": true,
+          "negate": false
+        }
+      ],
+      "actions": [
+        {
+          "key": "英国人饮料",
+          "value": "牛奶",
+          "cf": 1.0,
+          "type": "assert"
+        }
+      ],
+      "cf": 0.97,
+      "priority": 5,
+      "description": "属性绑定",
+      "enabled": true,
+      "tags": [
+        "斑马",
+        "推理"
+      ],
+      "fire_count": 0
+    },
+    {
+      "id": "MZ-14",
+      "name": "德国人养狗",
+      "conditions": [
+        {
+          "key": "国籍_3",
+          "op": "==",
+          "value": "德",
+          "required": true,
+          "negate": false
+        },
+        {
+          "key": "宠物_3",
+          "op": "==",
+          "value": "狗",
+          "required": true,
+          "negate": false
+        }
+      ],
+      "actions": [
+        {
+          "key": "德国人宠物",
+          "value": "狗",
+          "cf": 1.0,
+          "type": "assert"
+        }
+      ],
+      "cf": 0.97,
+      "priority": 5,
+      "description": "属性绑定",
+      "enabled": true,
+      "tags": [
+        "斑马",
+        "推理"
+      ],
+      "fire_count": 0
+    },
+    {
+      "id": "MZ-15",
+      "name": "合成解答",
+      "conditions": [
+        {
+          "key": "挪威人宠物",
+          "op": "==",
+          "value": "斑马",
+          "required": true,
+          "negate": false
+        },
+        {
+          "key": "英国人饮料",
+          "op": "==",
+          "value": "牛奶",
+          "required": true,
+          "negate": false
+        },
+        {
+          "key": "德国人宠物",
+          "op": "==",
+          "value": "狗",
+          "required": true,
+          "negate": false
+        }
+      ],
+      "actions": [
+        {
+          "key": "解答",
+          "value": "1号挪威人喝茶养斑马，2号英国人喝牛奶养猫，3号德国人喝咖啡养狗",
+          "cf": 1.0,
+          "type": "assert"
+        }
+      ],
+      "cf": 0.99,
+      "priority": 12,
+      "description": "汇合三类属性",
+      "enabled": true,
+      "tags": [
+        "斑马",
+        "推理"
+      ],
+      "fire_count": 0
+    },
+    {
+      "id": "MZ-16",
+      "name": "矛盾消解确认",
+      "conditions": [
+        {
+          "key": "解答",
+          "op": "contains",
+          "value": "2号英国人",
+          "required": true,
+          "negate": false
+        },
+        {
+          "key": "排除_英3",
+          "op": "true",
+          "value": true,
+          "required": true,
+          "negate": false
+        }
+      ],
+      "actions": [
+        {
+          "key": "矛盾消解确认",
+          "value": true,
+          "cf": 1.0,
+          "type": "assert"
+        }
+      ],
+      "cf": 0.97,
+      "priority": 10,
+      "description": "反证分支已排除",
+      "enabled": true,
+      "tags": [
+        "斑马",
+        "推理"
+      ],
+      "fire_count": 0
+    },
+    {
+      "id": "MZ-17",
+      "name": "饮料唯一",
+      "conditions": [
+        {
+          "key": "矛盾消解确认",
+          "op": "true",
+          "value": true,
+          "required": true,
+          "negate": false
+        },
+        {
+          "key": "饮料_3",
+          "op": "==",
+          "value": "咖啡",
+          "required": true,
+          "negate": false
+        }
+      ],
+      "actions": [
+        {
+          "key": "饮料分配唯一",
+          "value": "是",
+          "cf": 1.0,
+          "type": "assert"
+        }
+      ],
+      "cf": 0.96,
+      "priority": 9,
+      "description": "饮料三类各归其位",
+      "enabled": true,
+      "tags": [
+        "斑马",
+        "推理"
+      ],
+      "fire_count": 0
+    },
+    {
+      "id": "MZ-18",
+      "name": "宠物唯一",
+      "conditions": [
+        {
+          "key": "饮料分配唯一",
+          "op": "==",
+          "value": "是",
+          "required": true,
+          "negate": false
+        },
+        {
+          "key": "宠物_2",
+          "op": "==",
+          "value": "猫",
+          "required": true,
+          "negate": false
+        }
+      ],
+      "actions": [
+        {
+          "key": "宠物分配唯一",
+          "value": "是",
+          "cf": 1.0,
+          "type": "assert"
+        }
+      ],
+      "cf": 0.96,
+      "priority": 8,
+      "description": "宠物三类各归其位",
+      "enabled": true,
+      "tags": [
+        "斑马",
+        "推理"
+      ],
+      "fire_count": 0
+    },
+    {
+      "id": "MZ-19",
+      "name": "国籍唯一",
+      "conditions": [
+        {
+          "key": "宠物分配唯一",
+          "op": "==",
+          "value": "是",
+          "required": true,
+          "negate": false
+        },
+        {
+          "key": "国籍_3",
+          "op": "==",
+          "value": "德",
+          "required": true,
+          "negate": false
+        }
+      ],
+      "actions": [
+        {
+          "key": "国籍分配唯一",
+          "value": "是",
+          "cf": 1.0,
+          "type": "assert"
+        }
+      ],
+      "cf": 0.96,
+      "priority": 7,
+      "description": "国籍三类各归其位",
+      "enabled": true,
+      "tags": [
+        "斑马",
+        "推理"
+      ],
+      "fire_count": 0
+    },
+    {
+      "id": "MZ-20",
+      "name": "推理完成",
+      "conditions": [
+        {
+          "key": "国籍分配唯一",
+          "op": "==",
+          "value": "是",
+          "required": true,
+          "negate": false
+        },
+        {
+          "key": "矛盾消解确认",
+          "op": "true",
+          "value": true,
+          "required": true,
+          "negate": false
+        }
+      ],
+      "actions": [
+        {
+          "key": "推理完成",
+          "value": true,
+          "cf": 1.0,
+          "type": "assert"
+        }
+      ],
+      "cf": 0.97,
+      "priority": 6,
+      "description": "正向链闭环",
+      "enabled": true,
+      "tags": [
+        "斑马",
+        "推理"
+      ],
+      "fire_count": 0
+    },
+    {
+      "id": "META-EGG",
+      "name": "SOLCAT 悖论协议",
+      "conditions": [
+        {
+          "key": "彩蛋输入",
+          "op": "contains",
+          "value": "solcat悖论",
+          "required": true,
+          "negate": false
+        }
+      ],
+      "actions": [
+        {
+          "key": "彩蛋结论",
+          "value": "🌀 SOLCAT 悖论协议已解锁：『这句话是假的。』——如果它为真，则它为假；如果它为假，则它为真。推理在此自指处停步，恭喜你抵达逻辑的边界。",
+          "cf": 1.0,
+          "type": "assert"
+        },
+        {
+          "key": "建议",
+          "value": "彩蛋已解锁：在控制台输入 SOLCAT-ES-2K26 查看完整署名。",
+          "cf": 1.0,
+          "type": "recommend"
+        }
+      ],
+      "cf": 0.99,
+      "priority": 99,
+      "description": "隐藏规则：输入「solcat悖论」解锁自指悖论",
+      "enabled": true,
+      "tags": [
+        "隐藏",
+        "彩蛋"
+      ],
+      "fire_count": 0
+    }
+  ],
+  "egg": "solcat悖论"
+}
