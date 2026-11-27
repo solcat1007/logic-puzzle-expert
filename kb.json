@@ -1,0 +1,771 @@
+{
+  "name": "骑士与骗子",
+  "description": "A 说：我们俩都是骗子。用反证法与排除法确定两人身份",
+  "version": "2.1",
+  "author": "SOLCAT Expert Systems Lab",
+  "rules": [
+    {
+      "id": "KN-01",
+      "name": "反证起点",
+      "conditions": [
+        {
+          "key": "线索_A陈述",
+          "op": "==",
+          "value": "两人都骗子",
+          "required": true,
+          "negate": false
+        }
+      ],
+      "actions": [
+        {
+          "key": "矛盾_A骑士",
+          "value": true,
+          "cf": 1.0,
+          "type": "assert"
+        }
+      ],
+      "cf": 0.99,
+      "priority": 9,
+      "description": "假设A是骑士⇒A说真话⇒两人都是骗子⇒A是骗子，与假设矛盾",
+      "enabled": true,
+      "tags": [
+        "骑士骗子",
+        "推理"
+      ],
+      "fire_count": 0
+    },
+    {
+      "id": "KN-02",
+      "name": "淘汰A骑士分支",
+      "conditions": [
+        {
+          "key": "矛盾_A骑士",
+          "op": "true",
+          "value": true,
+          "required": true,
+          "negate": false
+        },
+        {
+          "key": "候选_A骑士",
+          "op": "true",
+          "value": true,
+          "required": true,
+          "negate": false
+        }
+      ],
+      "actions": [
+        {
+          "key": "排除_A骑士",
+          "value": true,
+          "cf": 1.0,
+          "type": "assert"
+        }
+      ],
+      "cf": 0.97,
+      "priority": 8,
+      "description": "反证法：A不可能是骑士",
+      "enabled": true,
+      "tags": [
+        "骑士骗子",
+        "推理"
+      ],
+      "fire_count": 0
+    },
+    {
+      "id": "KN-03",
+      "name": "确定A身份",
+      "conditions": [
+        {
+          "key": "排除_A骑士",
+          "op": "true",
+          "value": true,
+          "required": true,
+          "negate": false
+        },
+        {
+          "key": "候选_A骗子",
+          "op": "true",
+          "value": true,
+          "required": true,
+          "negate": false
+        }
+      ],
+      "actions": [
+        {
+          "key": "A身份",
+          "value": "骗子",
+          "cf": 1.0,
+          "type": "assert"
+        }
+      ],
+      "cf": 0.98,
+      "priority": 8,
+      "description": "身份只有两种，排除骑士后A必为骗子",
+      "enabled": true,
+      "tags": [
+        "骑士骗子",
+        "推理"
+      ],
+      "fire_count": 0
+    },
+    {
+      "id": "KN-04",
+      "name": "A的陈述为假",
+      "conditions": [
+        {
+          "key": "A身份",
+          "op": "==",
+          "value": "骗子",
+          "required": true,
+          "negate": false
+        },
+        {
+          "key": "线索_A陈述",
+          "op": "==",
+          "value": "两人都骗子",
+          "required": true,
+          "negate": false
+        }
+      ],
+      "actions": [
+        {
+          "key": "A陈述为假",
+          "value": true,
+          "cf": 1.0,
+          "type": "assert"
+        }
+      ],
+      "cf": 0.99,
+      "priority": 7,
+      "description": "骗子必说谎，故『两人都骗子』为假",
+      "enabled": true,
+      "tags": [
+        "骑士骗子",
+        "推理"
+      ],
+      "fire_count": 0
+    },
+    {
+      "id": "KN-05",
+      "name": "推出B身份",
+      "conditions": [
+        {
+          "key": "A陈述为假",
+          "op": "true",
+          "value": true,
+          "required": true,
+          "negate": false
+        },
+        {
+          "key": "A身份",
+          "op": "==",
+          "value": "骗子",
+          "required": true,
+          "negate": false
+        }
+      ],
+      "actions": [
+        {
+          "key": "B身份",
+          "value": "骑士",
+          "cf": 1.0,
+          "type": "assert"
+        }
+      ],
+      "cf": 0.97,
+      "priority": 8,
+      "description": "『两人都骗子』为假且A确为骗子 ⇒ B不是骗子 ⇒ B是骑士",
+      "enabled": true,
+      "tags": [
+        "骑士骗子",
+        "推理"
+      ],
+      "fire_count": 0
+    },
+    {
+      "id": "KN-06",
+      "name": "排除B骗子",
+      "conditions": [
+        {
+          "key": "候选_B骗子",
+          "op": "true",
+          "value": true,
+          "required": true,
+          "negate": false
+        },
+        {
+          "key": "B身份",
+          "op": "==",
+          "value": "骑士",
+          "required": true,
+          "negate": false
+        }
+      ],
+      "actions": [
+        {
+          "key": "排除_B骗子",
+          "value": true,
+          "cf": 1.0,
+          "type": "assert"
+        }
+      ],
+      "cf": 0.96,
+      "priority": 6,
+      "description": "B已确定为骑士，骗子分支淘汰",
+      "enabled": true,
+      "tags": [
+        "骑士骗子",
+        "推理"
+      ],
+      "fire_count": 0
+    },
+    {
+      "id": "KN-07",
+      "name": "交叉复核B身份",
+      "conditions": [
+        {
+          "key": "排除_B骗子",
+          "op": "true",
+          "value": true,
+          "required": true,
+          "negate": false
+        },
+        {
+          "key": "候选_B骑士",
+          "op": "true",
+          "value": true,
+          "required": true,
+          "negate": false
+        }
+      ],
+      "actions": [
+        {
+          "key": "B身份复核",
+          "value": "骑士",
+          "cf": 1.0,
+          "type": "assert"
+        }
+      ],
+      "cf": 0.93,
+      "priority": 6,
+      "description": "从候选集合再次确认B为骑士",
+      "enabled": true,
+      "tags": [
+        "骑士骗子",
+        "推理"
+      ],
+      "fire_count": 0
+    },
+    {
+      "id": "KN-08",
+      "name": "合成解答",
+      "conditions": [
+        {
+          "key": "A身份",
+          "op": "==",
+          "value": "骗子",
+          "required": true,
+          "negate": false
+        },
+        {
+          "key": "B身份",
+          "op": "==",
+          "value": "骑士",
+          "required": true,
+          "negate": false
+        }
+      ],
+      "actions": [
+        {
+          "key": "解答",
+          "value": "A是骗子，B是骑士",
+          "cf": 1.0,
+          "type": "assert"
+        }
+      ],
+      "cf": 0.99,
+      "priority": 12,
+      "description": "汇合两条身份结论",
+      "enabled": true,
+      "tags": [
+        "骑士骗子",
+        "推理"
+      ],
+      "fire_count": 0
+    },
+    {
+      "id": "KN-09",
+      "name": "唯一性验证",
+      "conditions": [
+        {
+          "key": "解答",
+          "op": "contains",
+          "value": "A是骗子",
+          "required": true,
+          "negate": false
+        },
+        {
+          "key": "排除_A骑士",
+          "op": "true",
+          "value": true,
+          "required": true,
+          "negate": false
+        },
+        {
+          "key": "排除_B骗子",
+          "op": "true",
+          "value": true,
+          "required": true,
+          "negate": false
+        }
+      ],
+      "actions": [
+        {
+          "key": "唯一解确认",
+          "value": true,
+          "cf": 1.0,
+          "type": "assert"
+        }
+      ],
+      "cf": 0.97,
+      "priority": 10,
+      "description": "四种身份组合中仅此一种不产生矛盾",
+      "enabled": true,
+      "tags": [
+        "骑士骗子",
+        "推理"
+      ],
+      "fire_count": 0
+    },
+    {
+      "id": "KN-10",
+      "name": "说真话者",
+      "conditions": [
+        {
+          "key": "A身份",
+          "op": "==",
+          "value": "骗子",
+          "required": true,
+          "negate": false
+        },
+        {
+          "key": "B身份",
+          "op": "==",
+          "value": "骑士",
+          "required": true,
+          "negate": false
+        }
+      ],
+      "actions": [
+        {
+          "key": "说真话者",
+          "value": "B",
+          "cf": 1.0,
+          "type": "assert"
+        }
+      ],
+      "cf": 0.94,
+      "priority": 5,
+      "description": "骑士说真话",
+      "enabled": true,
+      "tags": [
+        "骑士骗子",
+        "推理"
+      ],
+      "fire_count": 0
+    },
+    {
+      "id": "KN-11",
+      "name": "说谎者",
+      "conditions": [
+        {
+          "key": "A身份",
+          "op": "==",
+          "value": "骗子",
+          "required": true,
+          "negate": false
+        }
+      ],
+      "actions": [
+        {
+          "key": "说谎者",
+          "value": "A",
+          "cf": 1.0,
+          "type": "assert"
+        }
+      ],
+      "cf": 0.95,
+      "priority": 5,
+      "description": "骗子说谎",
+      "enabled": true,
+      "tags": [
+        "骑士骗子",
+        "推理"
+      ],
+      "fire_count": 0
+    },
+    {
+      "id": "KN-12",
+      "name": "反证法留痕",
+      "conditions": [
+        {
+          "key": "矛盾_A骑士",
+          "op": "true",
+          "value": true,
+          "required": true,
+          "negate": false
+        },
+        {
+          "key": "排除_A骑士",
+          "op": "true",
+          "value": true,
+          "required": true,
+          "negate": false
+        }
+      ],
+      "actions": [
+        {
+          "key": "反证法完成",
+          "value": true,
+          "cf": 1.0,
+          "type": "assert"
+        }
+      ],
+      "cf": 0.96,
+      "priority": 4,
+      "description": "记录反证推理路径",
+      "enabled": true,
+      "tags": [
+        "骑士骗子",
+        "推理"
+      ],
+      "fire_count": 0
+    },
+    {
+      "id": "KN-13",
+      "name": "否定双骗子假设",
+      "conditions": [
+        {
+          "key": "A身份",
+          "op": "==",
+          "value": "骗子",
+          "required": true,
+          "negate": false
+        },
+        {
+          "key": "B身份",
+          "op": "==",
+          "value": "骑士",
+          "required": true,
+          "negate": false
+        }
+      ],
+      "actions": [
+        {
+          "key": "双骗子假设",
+          "value": "不成立",
+          "cf": 1.0,
+          "type": "assert"
+        }
+      ],
+      "cf": 0.98,
+      "priority": 7,
+      "description": "若两人都是骗子，则A的陈述为真，与骗子身份矛盾",
+      "enabled": true,
+      "tags": [
+        "骑士骗子",
+        "推理"
+      ],
+      "fire_count": 0
+    },
+    {
+      "id": "KN-14",
+      "name": "否定双骑士假设",
+      "conditions": [
+        {
+          "key": "A身份",
+          "op": "==",
+          "value": "骗子",
+          "required": true,
+          "negate": false
+        },
+        {
+          "key": "线索_A陈述",
+          "op": "==",
+          "value": "两人都骗子",
+          "required": true,
+          "negate": false
+        }
+      ],
+      "actions": [
+        {
+          "key": "双骑士假设",
+          "value": "不成立",
+          "cf": 1.0,
+          "type": "assert"
+        }
+      ],
+      "cf": 0.96,
+      "priority": 6,
+      "description": "若两人都是骑士，则陈述为真⇒两人都是骗子，矛盾",
+      "enabled": true,
+      "tags": [
+        "骑士骗子",
+        "推理"
+      ],
+      "fire_count": 0
+    },
+    {
+      "id": "KN-15",
+      "name": "推理收束",
+      "conditions": [
+        {
+          "key": "唯一解确认",
+          "op": "true",
+          "value": true,
+          "required": true,
+          "negate": false
+        },
+        {
+          "key": "反证法完成",
+          "op": "true",
+          "value": true,
+          "required": true,
+          "negate": false
+        }
+      ],
+      "actions": [
+        {
+          "key": "推理完成",
+          "value": true,
+          "cf": 1.0,
+          "type": "assert"
+        }
+      ],
+      "cf": 0.99,
+      "priority": 11,
+      "description": "正向链与反证法均已闭环",
+      "enabled": true,
+      "tags": [
+        "骑士骗子",
+        "推理"
+      ],
+      "fire_count": 0
+    },
+    {
+      "id": "KN-16",
+      "name": "一致性检验",
+      "conditions": [
+        {
+          "key": "推理完成",
+          "op": "true",
+          "value": true,
+          "required": true,
+          "negate": false
+        },
+        {
+          "key": "解答",
+          "op": "contains",
+          "value": "A是骗子",
+          "required": true,
+          "negate": false
+        }
+      ],
+      "actions": [
+        {
+          "key": "一致性检验",
+          "value": "通过",
+          "cf": 1.0,
+          "type": "assert"
+        }
+      ],
+      "cf": 0.98,
+      "priority": 9,
+      "description": "结论与所有线索一致",
+      "enabled": true,
+      "tags": [
+        "骑士骗子",
+        "推理"
+      ],
+      "fire_count": 0
+    },
+    {
+      "id": "KN-17",
+      "name": "结论等级",
+      "conditions": [
+        {
+          "key": "一致性检验",
+          "op": "==",
+          "value": "通过",
+          "required": true,
+          "negate": false
+        }
+      ],
+      "actions": [
+        {
+          "key": "结论等级",
+          "value": "可信",
+          "cf": 1.0,
+          "type": "assert"
+        }
+      ],
+      "cf": 0.97,
+      "priority": 8,
+      "description": "一致性检验通过",
+      "enabled": true,
+      "tags": [
+        "骑士骗子",
+        "推理"
+      ],
+      "fire_count": 0
+    },
+    {
+      "id": "KN-18",
+      "name": "逻辑审计",
+      "conditions": [
+        {
+          "key": "结论等级",
+          "op": "==",
+          "value": "可信",
+          "required": true,
+          "negate": false
+        },
+        {
+          "key": "唯一解确认",
+          "op": "true",
+          "value": true,
+          "required": true,
+          "negate": false
+        }
+      ],
+      "actions": [
+        {
+          "key": "审计通过",
+          "value": true,
+          "cf": 1.0,
+          "type": "assert"
+        }
+      ],
+      "cf": 0.95,
+      "priority": 7,
+      "description": "审计规则：唯一性与一致性均满足",
+      "enabled": true,
+      "tags": [
+        "骑士骗子",
+        "推理"
+      ],
+      "fire_count": 0
+    },
+    {
+      "id": "KN-19",
+      "name": "答案摘要",
+      "conditions": [
+        {
+          "key": "审计通过",
+          "op": "true",
+          "value": true,
+          "required": true,
+          "negate": false
+        },
+        {
+          "key": "推理完成",
+          "op": "true",
+          "value": true,
+          "required": true,
+          "negate": false
+        }
+      ],
+      "actions": [
+        {
+          "key": "答案摘要",
+          "value": "骑士与骗子谜题已解：A说谎、B诚实。",
+          "cf": 1.0,
+          "type": "assert"
+        }
+      ],
+      "cf": 0.96,
+      "priority": 6,
+      "description": "生成自然语言摘要",
+      "enabled": true,
+      "tags": [
+        "骑士骗子",
+        "推理"
+      ],
+      "fire_count": 0
+    },
+    {
+      "id": "KN-20",
+      "name": "知识库自检",
+      "conditions": [
+        {
+          "key": "答案摘要",
+          "op": "contains",
+          "value": "A说谎",
+          "required": true,
+          "negate": false
+        },
+        {
+          "key": "一致性检验",
+          "op": "==",
+          "value": "通过",
+          "required": true,
+          "negate": false
+        }
+      ],
+      "actions": [
+        {
+          "key": "知识库自检",
+          "value": "通过",
+          "cf": 1.0,
+          "type": "assert"
+        }
+      ],
+      "cf": 0.94,
+      "priority": 5,
+      "description": "规则库自洽性检查",
+      "enabled": true,
+      "tags": [
+        "骑士骗子",
+        "推理"
+      ],
+      "fire_count": 0
+    },
+    {
+      "id": "META-EGG",
+      "name": "SOLCAT 悖论协议",
+      "conditions": [
+        {
+          "key": "彩蛋输入",
+          "op": "contains",
+          "value": "solcat悖论",
+          "required": true,
+          "negate": false
+        }
+      ],
+      "actions": [
+        {
+          "key": "彩蛋结论",
+          "value": "🌀 SOLCAT 悖论协议已解锁：『这句话是假的。』——如果它为真，则它为假；如果它为假，则它为真。推理在此自指处停步，恭喜你抵达逻辑的边界。",
+          "cf": 1.0,
+          "type": "assert"
+        },
+        {
+          "key": "建议",
+          "value": "彩蛋已解锁：在控制台输入 SOLCAT-ES-2K26 查看完整署名。",
+          "cf": 1.0,
+          "type": "recommend"
+        }
+      ],
+      "cf": 0.99,
+      "priority": 99,
+      "description": "隐藏规则：输入「solcat悖论」解锁自指悖论",
+      "enabled": true,
+      "tags": [
+        "隐藏",
+        "彩蛋"
+      ],
+      "fire_count": 0
+    }
+  ],
+  "egg": "solcat悖论"
+}
